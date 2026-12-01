@@ -4,7 +4,7 @@ variable "load_balancer_dimension" {
 }
 
 module "alarms" {
-  source = "../../../modules/observability"
+  source = "../../../modules/alarms"
 
   name = "omnichat-prod"
 

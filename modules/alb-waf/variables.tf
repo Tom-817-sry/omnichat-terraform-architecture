@@ -1,5 +1,5 @@
 variable "name" {
-  description = "Production edge name."
+  description = "Production ALB/WAF name."
   type        = string
 }
 

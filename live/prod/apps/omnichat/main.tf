@@ -62,12 +62,12 @@ data "terraform_remote_state" "platform" {
   }
 }
 
-data "terraform_remote_state" "edge" {
+data "terraform_remote_state" "alb_waf" {
   backend = "s3"
 
   config = {
     bucket = var.state_bucket
-    key    = "prod/edge/terraform.tfstate"
+    key    = "prod/alb-waf/terraform.tfstate"
     region = var.state_region
   }
 }
@@ -90,7 +90,7 @@ module "omnichat" {
   security_group_ids = var.app_security_group_ids
   execution_role_arn = var.execution_role_arn
   task_role_arn      = var.task_role_arn
-  alb_listener_arn   = data.terraform_remote_state.edge.outputs.https_listener_arn
+  alb_listener_arn   = data.terraform_remote_state.alb_waf.outputs.https_listener_arn
   log_retention_days = 30
   tags               = { Environment = "prod" }
 }

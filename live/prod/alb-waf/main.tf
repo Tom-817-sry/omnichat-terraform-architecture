@@ -24,7 +24,7 @@ data "terraform_remote_state" "network" {
   }
 }
 
-module "edge" {
+module "alb_waf" {
   source = "../../../modules/alb-waf"
 
   name               = "omnichat-prod"
@@ -36,13 +36,13 @@ module "edge" {
 }
 
 output "alb_arn" {
-  value = module.edge.alb_arn
+  value = module.alb_waf.alb_arn
 }
 
 output "https_listener_arn" {
-  value = module.edge.https_listener_arn
+  value = module.alb_waf.https_listener_arn
 }
 
 output "waf_web_acl_arn" {
-  value = module.edge.waf_web_acl_arn
+  value = module.alb_waf.waf_web_acl_arn
 }

@@ -17,7 +17,7 @@ This repository is an interview-ready **Terraform design pseudocode**. It shows 
 | `internal` | Shared ECR repositories, internal services, private VPC, peering hub | `network`, `ecr`, `services`, `peering` |
 | `dev` | One small Fargate task and inexpensive data services | `network`, `platform`, `data`, `apps/omnichat`, `scheduler` |
 | `staging` | Two Fargate tasks and a production-like integration path | `network`, `platform`, `data`, `apps/omnichat` |
-| `prod` | Autoscaled customer traffic, Multi-AZ data, DR, WAF, paging | `network`, `platform`, `data`, `apps/omnichat`, `dr`, `edge`, `observability` |
+| `prod` | Autoscaled customer traffic, Multi-AZ data, DR, WAF, paging | `network`, `platform`, `data`, `apps/omnichat`, `alb-waf`, `alarms`, `dr` |
 
 Each AWS account is selected by a short-lived CI role through `assume_role`. No static AWS credentials belong in this repository.
 
@@ -33,7 +33,7 @@ Each AWS account is selected by a short-lived CI role through `assume_role`. No 
 │   ├── ecr/                   # Shared repositories and cross-account policy
 │   ├── vpc-peering/           # Peering, acceptance and routes
 │   ├── alb-waf/               # Public ALB and WAF for production
-│   └── observability/         # SNS and CloudWatch alarms
+│   └── alarms/                # SNS and CloudWatch alarms
 │
 └── live/
     ├── _root-template/        # Standard provider/backend contract
@@ -58,9 +58,9 @@ Each AWS account is selected by a short-lived CI role through `assume_role`. No 
         ├── platform/
         ├── data/
         ├── apps/omnichat/
-        ├── dr/
-        ├── edge/
-        └── observability/
+        ├── alb-waf/
+        ├── alarms/
+        └── dr/
 ```
 
 Each `live/` leaf is a Terraform root with its own state, provider configuration, and plan/apply lifecycle. The fully materialized example is [`live/dev/apps/omnichat`](live/dev/apps/omnichat); the other compositions keep the interview pseudocode compact and refer to the same root contract in [`live/_root-template`](live/_root-template).
@@ -79,7 +79,7 @@ The application's ECS, RDS, NAT and monitoring logic exists once. Environment-sp
 
 ### Scoped remote state
 
-Network, data, application, DR, edge and observability changes do not share one giant state. A failed application deployment therefore does not place database or disaster-recovery resources in the same state lock and blast radius.
+Network, data, application, ALB/WAF, alarms and DR changes do not share one giant state. A failed application deployment therefore does not place database, edge-facing or disaster-recovery resources in the same state lock and blast radius.
 
 Example state keys:
 
@@ -92,9 +92,9 @@ staging/apps/omnichat/terraform.tfstate
 prod/platform/terraform.tfstate
 prod/data/terraform.tfstate
 prod/apps/omnichat/terraform.tfstate
+prod/alb-waf/terraform.tfstate
+prod/alarms/terraform.tfstate
 prod/dr/terraform.tfstate
-prod/edge/terraform.tfstate
-prod/observability/terraform.tfstate
 ```
 
 The backend bucket and locking mechanism are placeholders in `backend.hcl`. Use encrypted remote storage and locking in the real implementation.
@@ -111,8 +111,8 @@ The backend bucket and locking mechanism are placeholders in `backend.hcl`. Use 
 | Internal services | `live/internal/services` |
 | VPC Peering | `live/internal/peering` with peer-provider aliases |
 | Production DB replica in another region | `live/prod/dr` and an `aws.dr` provider |
-| Production WAF | `live/prod/edge` and `modules/alb-waf` |
-| Paging alarms | `live/prod/observability` |
+| Production ALB and WAF | `live/prod/alb-waf` and `modules/alb-waf` |
+| Paging alarms | `live/prod/alarms` and `modules/alarms` |
 
 ## Two independent network paths
 
@@ -189,7 +189,7 @@ terraform apply tfplan
 
 ### Change production-only infrastructure
 
-Change `live/prod/dr`, `live/prod/edge`, or `live/prod/observability` independently. These roots have separate plans and approvals from normal application releases.
+Change `live/prod/alb-waf`, `live/prod/alarms`, or `live/prod/dr` independently. These roots have separate plans and approvals from normal application releases.
 
 ## Interview summary
 
