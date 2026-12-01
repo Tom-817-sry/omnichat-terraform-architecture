@@ -1,0 +1,22 @@
+# Terraform runtime and local state
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# CLI configuration and credentials
+.terraformrc
+terraform.rc
+*.tfvars.json
+*.auto.tfvars
+
+# Local editor and OS files
+.DS_Store
+.idea/
+.vscode/
