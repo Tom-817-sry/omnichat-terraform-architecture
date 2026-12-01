@@ -1,0 +1,4 @@
+Q2:C (depends on DATA )
+Q3:A (depends on what type of service )
+Q4:B (check root cause first,ALB or app ?)
+Q5:A
